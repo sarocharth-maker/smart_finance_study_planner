@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Smart Finance & Study Planner</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'sans-serif'],
+                    },
+                    colors: {
+                        bg: '#F5F8FF',
+                        primary: '#2563EB',
+                        secondary: '#10B981',
+                        danger: '#EF4444',
+                    },
+                    boxShadow: {
+                        soft: '0 4px 20px -2px rgba(37, 99, 235, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04)',
+                        card: '0 10px 30px -5px rgba(15, 23, 42, 0.12)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F5F8FF;
+            color: #0F172A;
+            font-family: 'Prompt', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .pill-scroll::-webkit-scrollbar { display: none; }
+        .pill-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+        .fade-in { animation: fadeIn 0.2s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Screenshot Bill Card styling */
+        .bill-card-frame {
+            background: linear-gradient(160deg, #FFFFFF 0%, #F8FAFC 100%);
+            border: 1px solid #E2E8F0;
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-24 lg:pb-10">
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#2563EB] to-blue-700 text-white flex items-center justify-center shadow-sm font-bold text-lg shrink-0">
+                    SF
+                </div>
+                <div class="min-w-0">
+                    <h1 class="font-bold text-base sm:text-lg leading-tight text-slate-900 truncate">Smart Finance & Study Planner</h1>
+                    <p class="text-[11px] text-slate-500 truncate hidden sm:block">คำนวณที่พัก • รายจ่ายเงินเดือน • เก็บเงิน YouTube • วางแผนไปเรียน</p>
+                </div>
+            </div>
+
+            <!-- Desktop Top Tab Bar -->
+            <nav class="hidden lg:flex items-center gap-1 bg-slate-100 p-1 rounded-2xl border border-slate-200/80">
+                <button data-tab="meter" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition-all bg-white text-[#2563EB] shadow-sm">
+                    🏠 ที่พัก น้ำ-ไฟ
+                </button>
+                <button data-tab="expense" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">
+                    💰 รายจ่าย & เงินเดือน
+                </button>
+                <button data-tab="youtube" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">
+                    ▶️ YouTube Premium
+                </button>
+                <button data-tab="study" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">
+                    🎓 แพลนไปเรียน
+                </button>
+            </nav>
+
+            <!-- Right Utility Buttons -->
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button id="btn-export-json" title="สำรองข้อมูล (Export JSON)" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition-colors flex items-center gap-1">
+                    <span>⬇️</span><span class="hidden sm:inline">Backup</span>
+                </button>
+                <label title="กู้คืนข้อมูล (Import JSON)" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition-colors cursor-pointer flex items-center gap-1">
+                    <span>⬆️</span><span class="hidden sm:inline">Restore</span>
+                    <input type="file" id="input-import-json" accept=".json" class="hidden">
+                </label>
+                <button id="open-settings" title="ตั้งค่าเริ่มต้น" class="p-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-[#2563EB] text-sm font-medium transition-colors">
+                    ⚙️
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-5 space-y-6">
+
+        <!-- ========================================= -->
+        <!-- TAB 1: คำนวณที่พัก น้ำ-ไฟ                  -->
+        <!-- ========================================= -->
+        <section id="tab-meter" class="tab-section fade-in space-y-5">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <!-- Left Form -->
+                <div class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 shadow-soft border border-slate-100 space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h2 class="font-bold text-xl text-slate-900">🏠 คำนวณค่าที่พัก ค่าน้ำ ค่าไฟ</h2>
+                            <p class="text-xs text-slate-500 mt-0.5">ตั้งต้นจากมิเตอร์ล่าสุด ธ.ค. 2026 (ไฟ 966 / น้ำ 36) คำนวณเรียลไทม์</p>
+                        </div>
+                        <button type="button" id="btn-load-last-meter" class="text-xs px-3 py-1.5 rounded-xl bg-blue-50 text-[#2563EB] font-medium hover:bg-blue-100">
+                            🔄 ดึงเลขล่าสุด
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div class="col-span-1">
+                            <label class="block text-xs font-medium text-slate-600 mb-1">เดือน</label>
+                            <select id="m-month" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/30"></select>
+                        </div>
+                        <div class="col-span-1">
+                            <label class="block text-xs font-medium text-slate-600 mb-1">ปี</label>
+                            <select id="m-year" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+                                <option value="2026">2026</option>
+                                <option value="2027" selected>2027</option>
+                                <option value="2028">2028</option>
+                            </select>
+                        </div>
+                        <div class="col-span-1">
+                            <label class="block text-xs font-medium text-slate-600 mb-1">ค่าห้องพัก (฿)</label>
+                            <input type="number" id="m-room" value="500" class="meter-input w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+                        </div>
+                        <div class="col-span-1">
+                            <label class="block text-xs font-medium text-slate-600 mb-1">ค่าส่วนกลาง (฿)</label>
+                            <input type="number" id="m-common" value="100" class="meter-input w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+                        </div>
+                    </div>
+
+                    <!-- Electric Box -->
+                    <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/80 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="font-semibold text-sm text-amber-800">⚡ มิเตอร์ไฟฟ้า (kWh)</span>
+                            <div class="flex items-center gap-1">
+                                <span class="text-[11px] text-amber-700 mr-1">เรทเดิม:</span>
+                                <button type="button" data-pe="3.26" class="pe-btn px-2 py-0.5 rounded-lg text-[11px] bg-amber-600 text-white font-semibold">3.26</button>
+                                <button type="button" data-pe="5.5" class="pe-btn px-2 py-0.5 rounded-lg text-[11px] bg-white border border-amber-300 text-amber-800">5.50</button>
+                                <button type="button" data-pe="5.75" class="pe-btn px-2 py-0.5 rounded-lg text-[11px] bg-white border border-amber-300 text-amber-800">5.75</button>
+                                <button type="button" data-pe="7.5" class="pe-btn px-2 py-0.5 rounded-lg text-[11px] bg-white border border-amber-300 text-amber-800">7.50</button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <div>
+                                <label class="text-[11px] text-slate-600">ก่อนหน้า</label>
+                                <input type="number" id="m-elec-prev" value="966" class="meter-input w-full px-3 py-2 rounded-xl bg-white border border-amber-200 text-sm font-bold">
+                            </div>
+                            <div>
+                                <label class="text-[11px] text-slate-600">ปัจจุบัน</label>
+                                <input type="number" id="m-elec-curr" value="1010" class="meter-input w-full px-3 py-2 rounded-xl bg-white border border-amber-200 text-sm font-bold">
+                            </div>
+                            <div>
+                                <label class="text-[11px] text-slate-600">บาท/หน่วย</label>
+                                <input type="number" step="0.01" id="m-elec-rate" value="3.26" class="meter-input w-full px-3 py-2 rounded-xl bg-white border border-amber-200 text-sm font-bold">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Water Box -->
+                    <div class="p-4 rounded-2xl bg-sky-50/70 border border-sky-200/80 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="font-semibold text-sm text-sky-800">💧 มิเตอร์น้ำประปา (หน่วย)</span>
+                            <div class="flex items-center gap-1">
+                                <span class="text-[11px] text-sky-700 mr-1">เรทเดิม:</span>
+                                <button type="button" data-pw="37" class="pw-btn px-2 py-0.5 rounded-lg text-[11px] bg-sky-600 text-white font-semibold">37</button>
+                                <button type="button" data-pw="35" class="pw-btn px-2 py-0.5 rounded-lg text-[11px] bg-white border border-sky-300 text-sky-800">35</button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <div>
+                                <label class="text-[11px] text-slate-600">ก่อนหน้า</label>
+                                <input type="number" id="m-water-prev" value="36" class="meter-input w-full px-3 py-2 rounded-xl bg-white border border-sky-200 text-sm font-bold">
+                            </div>
+                            <div>
+                                <label class="text-[11px] text-slate-600">ปัจจุบัน</label>
+                                <input type="number" id="m-water-curr" value="38" class="meter-input w-full px-3 py-2 rounded-xl bg-white border border-sky-200 text-sm font-bold">
+                            </div>
+                            <div>
+                                <label class="text-[11px] text-slate-600">บาท/หน่วย</label>
+                                <input type="number" step="0.01" id="m-water-rate" value="37" class="meter-input w-full px-3 py-2 rounded-xl bg-white border border-sky-200 text-sm font-bold">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Realtime Result -->
+                    <div class="p-5 rounded-2xl bg-slate-900 text-white space-y-2.5">
+                        <div class="flex justify-between text-xs text-slate-300">
+                            <span>⚡ ค่าไฟ (<span id="m-elec-u">0</span> หน่วย)</span>
+                            <span id="m-elec-cost" class="font-semibold">฿0.00</span>
+                        </div>
+                        <div class="flex justify-between text-xs text-slate-300">
+                            <span>💧 ค่าน้ำ (<span id="m-water-u">0</span> หน่วย)</span>
+                            <span id="m-water-cost" class="font-semibold">฿0.00</span>
+                        </div>
+                        <div class="flex justify-between text-xs text-slate-300">
+                            <span>🏢 ค่าส่วนกลาง + ค่าห้อง (<span id="m-room-show">500</span>)</span>
+                            <span id="m-room-common-sum" class="font-semibold">฿600.00</span>
+                        </div>
+                        <div class="flex justify-between text-sm pt-2.5 border-t border-white/15">
+                            <span>ยอดรวมทั้งหมด</span>
+                            <span id="m-total" class="font-bold text-lg text-white">฿0.00</span>
+                        </div>
+                        <div class="flex justify-between items-center pt-1">
+                            <span class="text-sm text-emerald-400 font-medium">ยอดสุทธิหักค่าห้องพัก (<span id="m-room-deduct">500</span> ฿)</span>
+                            <span id="m-net" class="font-bold text-2xl text-emerald-400">฿0.00</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <button type="button" id="btn-save-meter" class="py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold transition-colors">
+                            💾 บันทึกประวัติอย่างเดียว
+                        </button>
+                        <button type="button" id="btn-push-meter" class="py-3 px-4 rounded-2xl bg-[#2563EB] hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition-colors">
+                            📤 ส่งยอดไปบันทึกรายจ่ายประจำเดือน
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right History -->
+                <div class="lg:col-span-5 bg-white rounded-3xl p-5 shadow-soft border border-slate-100 flex flex-col">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-bold text-base text-slate-900">📋 ประวัติมิเตอร์ย้อนหลัง</h3>
+                        <span id="meter-count-badge" class="text-xs px-2.5 py-0.5 rounded-full bg-blue-50 text-[#2563EB] font-semibold">0 เดือน</span>
+                    </div>
+                    <div id="meter-history-list" class="space-y-2.5 max-h-[640px] overflow-y-auto pr-1 flex-1"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================= -->
+        <!-- TAB 2: รายจ่าย & เงินเดือน                 -->
+        <!-- ========================================= -->
+        <section id="tab-expense" class="tab-section hidden fade-in space-y-5">
+            <!-- Selector & Salary Bar -->
+            <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-soft border border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="flex flex-col gap-2 min-w-0 flex-1">
+                    <div class="flex items-center gap-2">
+                        <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200">
+                            <button data-yr="2026" class="yr-btn px-3 py-1 rounded-lg text-xs font-bold transition-all">2026</button>
+                            <button data-yr="2027" class="yr-btn px-3 py-1 rounded-lg text-xs font-bold transition-all">2027</button>
+                        </div>
+                        <span class="text-xs text-slate-500">เลือกเดือน:</span>
+                    </div>
+                    <div id="expense-month-pills" class="flex items-center gap-1.5 overflow-x-auto pill-scroll py-0.5"></div>
+                </div>
+
+                <div class="flex items-center gap-2.5 bg-blue-50/70 p-3 rounded-2xl border border-blue-100 shrink-0">
+                    <div>
+                        <label class="block text-[11px] text-blue-700 font-medium">เงินเดือนประจำเดือน (฿)</label>
+                        <input type="number" id="exp-salary-input" value="14250" class="w-32 bg-transparent font-bold text-lg text-[#2563EB] focus:outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3 Summary Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                <div class="bg-white rounded-3xl p-5 shadow-soft border border-slate-100">
+                    <div class="text-xs text-slate-500 font-medium">💵 เงินเดือน</div>
+                    <div id="exp-card-salary" class="text-2xl font-bold text-slate-900 mt-1">฿14,250.00</div>
+                </div>
+                <div class="bg-white rounded-3xl p-5 shadow-soft border border-slate-100">
+                    <div class="text-xs text-slate-500 font-medium">💸 รายจ่ายรวม (<span id="exp-paid-progress">0/0 จ่ายแล้ว</span>)</div>
+                    <div id="exp-card-total" class="text-2xl font-bold text-[#EF4444] mt-1">฿0.00</div>
+                </div>
+                <div class="bg-white rounded-3xl p-5 shadow-soft border border-slate-100">
+                    <div class="text-xs text-slate-500 font-medium">✨ คงเหลือสุทธิ</div>
+                    <div id="exp-card-remain" class="text-2xl font-bold text-[#10B981] mt-1">฿0.00</div>
+                </div>
+            </div>
+
+            <!-- Add Expense Form -->
+            <div class="bg-white rounded-3xl p-5 shadow-soft border border-slate-100">
+                <h3 class="font-bold text-sm text-slate-800 mb-3">➕ เพิ่มรายการรายจ่ายประจำเดือน</h3>
+                <form id="exp-form" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                    <input type="hidden" id="exp-edit-id">
+                    <select id="exp-cat" class="sm:col-span-2 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm">
+                        <option value="ที่พัก">🏠 ที่พัก</option>
+                        <option value="ผ่อนสินค้า">💳 ผ่อนสินค้า</option>
+                        <option value="ส่วนตัว">🛍️ ส่วนตัว</option>
+                        <option value="อื่นๆ">📌 อื่นๆ</option>
+                    </select>
+                    <input required id="exp-name" type="text" placeholder="ชื่อรายการ เช่น ค่าหอพัก, ผ่อนโทรศัพท์" class="sm:col-span-5 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm">
+                    <input required id="exp-amount" type="number" step="0.01" placeholder="จำนวนเงิน (฿)" class="sm:col-span-3 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold">
+                    <button type="submit" id="exp-submit-btn" class="sm:col-span-2 py-2.5 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-sm font-semibold transition-colors">
+                        บันทึก
+                    </button>
+                </form>
+            </div>
+
+            <!-- Expense List -->
+            <div class="bg-white rounded-3xl shadow-soft border border-slate-100 overflow-hidden">
+                <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+                    <h3 class="font-bold text-sm text-slate-800">รายการค่าใช้จ่ายประจำเดือน <span id="exp-list-title" class="text-[#2563EB]"></span></h3>
+                    <span class="text-xs text-slate-500">แตะปุ่มสถานะเพื่อสลับ จ่ายแล้ว / ยังไม่จ่าย</span>
+                </div>
+                <div id="exp-list-container" class="divide-y divide-slate-100"></div>
+            </div>
+        </section>
+
+        <!-- ========================================= -->
+        <!-- TAB 3: เรียกเก็บ YouTube Premium            -->
+        <!-- ========================================= -->
+        <section id="tab-youtube" class="tab-section hidden fade-in space-y-5">
+            <!-- Top Action Bar -->
+            <div class="bg-white rounded-3xl p-5 shadow-soft border border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                    <h2 class="font-bold text-xl text-slate-900">▶️ เรียกเก็บ YouTube Premium</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Family Share 6 คน • รวม 399 บาท/เดือน • รองรับบันทึกจ่ายล่วงหน้า & การ์ดแคปหน้าจอ</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <select id="yt-month-select" class="px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold"></select>
+                    <select id="yt-year-select" class="px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold">
+                        <option value="2026">2026</option>
+                        <option value="2027" selected>2027</option>
+                    </select>
+                    <button id="btn-open-bill-card" class="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold shadow-sm flex items-center gap-1.5">
+                        📸 การ์ดแคปหน้าจอเรียกเก็บเงิน
+                    </button>
+                    <button id="btn-copy-yt-summary" class="px-3.5 py-2 rounded-xl bg-[#10B981] hover:bg-emerald-600 text-white text-xs font-semibold flex items-center gap-1.5">
+                        📋 ก๊อปส่งไลน์กลุ่ม
+                    </button>
+                </div>
+            </div>
+
+            <!-- KPIs -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div class="bg-white rounded-2xl p-4 shadow-soft border border-slate-100">
+                    <div class="text-[11px] text-slate-500">ยอดรวมแพ็กเกจ/เดือน</div>
+                    <div id="yt-kpi-total" class="text-xl font-bold text-slate-900 mt-0.5">฿399.00</div>
+                </div>
+                <div class="bg-white rounded-2xl p-4 shadow-soft border border-slate-100">
+                    <div class="text-[11px] text-[#10B981]">จ่ายแล้วเดือนนี้</div>
+                    <div id="yt-kpi-paid" class="text-xl font-bold text-[#10B981] mt-0.5">0/6 คน</div>
+                </div>
+                <div class="bg-white rounded-2xl p-4 shadow-soft border border-slate-100">
+                    <div class="text-[11px] text-[#EF4444]">ยังไม่จ่ายเดือนนี้</div>
+                    <div id="yt-kpi-unpaid" class="text-xl font-bold text-[#EF4444] mt-0.5">0 คน</div>
+                </div>
+                <div class="bg-white rounded-2xl p-4 shadow-soft border border-slate-100">
+                    <div class="text-[11px] text-[#2563EB]">ยอดที่เก็บได้แล้ว</div>
+                    <div id="yt-kpi-collected" class="text-xl font-bold text-[#2563EB] mt-0.5">฿0.00</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <!-- Member Management List -->
+                <div class="lg:col-span-7 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-base text-slate-900">รายชื่อสมาชิก (จัดการสถานะ & จ่ายล่วงหน้า)</h3>
+                    </div>
+                    <div id="yt-members-list" class="space-y-2.5"></div>
+                </div>
+
+                <!-- Live Preview Screenshot Bill Card (Sidebar on Desktop) -->
+                <div class="lg:col-span-5">
+                    <div class="sticky top-20 space-y-2">
+                        <div class="flex items-center justify-between px-1">
+                            <span class="text-xs font-semibold text-slate-600">👁️ ตัวอย่างการ์ดแคปหน้าจอ (พอดีจอมือถือ)</span>
+                            <button onclick="openBillCardModal()" class="text-xs text-[#2563EB] font-semibold hover:underline">ขยายเต็มจอ ↗</button>
+                        </div>
+                        <div id="yt-bill-card-inline"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================= -->
+        <!-- TAB 4: คำนวณเงินไปเรียน & คงเหลือต่อวัน     -->
+        <!-- ========================================= -->
+        <section id="tab-study" class="tab-section hidden fade-in space-y-5">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <!-- Left Inputs -->
+                <div class="lg:col-span-7 space-y-5">
+                    <!-- Part 1: Study Costs -->
+                    <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-soft border border-slate-100 space-y-4">
+                        <div>
+                            <h2 class="font-bold text-xl text-slate-900">🎓 ส่วนที่ 1: ค่าใช้จ่ายไปเรียนต่อเดือน</h2>
+                            <p class="text-xs text-slate-500">คำนวณว่าต้องสำรองเงินไปเรียนทั้งเดือนเท่าไหร่</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                                <label class="block text-xs font-semibold text-slate-700">🚗 ค่าเดินทาง / น้ำมัน</label>
+                                <div class="flex items-center gap-2">
+                                    <input type="number" id="st-trips" value="4" min="0" class="study-input w-20 px-2.5 py-2 rounded-xl bg-white border border-slate-200 text-sm font-bold text-center">
+                                    <span class="text-xs text-slate-500">ครั้ง/เดือน ×</span>
+                                    <input type="number" id="st-travel-per" value="500" class="study-input flex-1 px-2.5 py-2 rounded-xl bg-white border border-slate-200 text-sm font-bold text-right">
+                                </div>
+                                <div class="text-right text-xs font-semibold text-[#2563EB]">รวม: <span id="st-travel-sum">฿2,000</span></div>
+                            </div>
+
+                            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                                <label class="block text-xs font-semibold text-slate-700">🛣️ ค่าทางด่วนไป-กลับ (ต่อเดือน)</label>
+                                <input type="number" id="st-toll" value="400" class="study-input w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-sm font-bold text-right">
+                                <div class="text-[11px] text-slate-400">กรอกยอดรวมทั้งเดือนได้เลย</div>
+                            </div>
+
+                            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                                <label class="block text-xs font-semibold text-slate-700">🏨 ค่าที่พักค้างคืนไปเรียน</label>
+                                <input type="number" id="st-hotel" value="1200" class="study-input w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-sm font-bold text-right">
+                            </div>
+
+                            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                                <label class="block text-xs font-semibold text-slate-700">📚 อื่นๆ (เอกสาร, กินเดินทาง)</label>
+                                <input type="number" id="st-other" value="600" class="study-input w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-sm font-bold text-right">
+                            </div>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-between">
+                            <span class="font-semibold text-sm text-blue-900">รวมต้องสำรองเงินไปเรียนทั้งเดือน</span>
+                            <span id="st-total-study" class="font-bold text-xl text-[#2563EB]">฿4,200.00</span>
+                        </div>
+                    </div>
+
+                    <!-- Part 2: Compare with Income & Fixed Costs -->
+                    <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-soft border border-slate-100 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h3 class="font-bold text-lg text-slate-900">⚖️ ส่วนที่ 2: เปรียบเทียบกับรายรับ-รายจ่าย</h3>
+                            <div class="flex gap-1.5">
+                                <button type="button" id="st-pull-meter" class="text-[11px] px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 font-semibold hover:bg-amber-100">ดึงค่าห้องแท็บ 1</button>
+                                <button type="button" id="st-pull-exp" class="text-[11px] px-2.5 py-1 rounded-lg bg-blue-50 text-[#2563EB] border border-blue-200 font-semibold hover:bg-blue-100">ดึงรายจ่ายแท็บ 2</button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">💵 เงินเดือน (฿)</label>
+                                <input type="number" id="st-salary" value="14250" class="study-input w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">📅 จำนวนวันในเดือน</label>
+                                <select id="st-days" class="study-input w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold">
+                                    <option value="28">28 วัน</option>
+                                    <option value="30" selected>30 วัน</option>
+                                    <option value="31">31 วัน</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">🏠 ค่าห้องรวมน้ำ-ไฟ (฿)</label>
+                                <input type="number" id="st-room-util" value="500" class="study-input w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">💳 ค่าผ่อนสินค้า & รายจ่ายอื่น (฿)</label>
+                                <input type="number" id="st-fixed-other" value="1000" class="study-input w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Part 3: Big Result & Progress -->
+                <div class="lg:col-span-5 space-y-4">
+                    <div id="st-result-card" class="bg-slate-900 text-white rounded-3xl p-6 shadow-card space-y-5">
+                        <div class="text-xs text-slate-400 font-medium">✨ ส่วนที่ 3: สรุปเงินคงเหลือหลังหักทุกอย่าง</div>
+
+                        <div>
+                            <div class="text-xs text-slate-300">คงเหลือสุทธิทั้งเดือน</div>
+                            <div id="st-net-remain" class="text-3xl sm:text-4xl font-bold text-emerald-400 mt-1">฿0.00</div>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-white/10 border border-white/10">
+                            <div class="text-xs text-slate-300">งบใช้จ่ายเฉลี่ยต่อวัน</div>
+                            <div class="flex items-baseline gap-2 mt-1">
+                                <span id="st-per-day" class="text-4xl font-bold text-white">฿0</span>
+                                <span class="text-sm text-slate-300">บาท / วัน</span>
+                            </div>
+                        </div>
+
+                        <div id="st-warning-box" class="hidden p-3.5 rounded-2xl text-xs font-medium"></div>
+
+                        <!-- Stacked Progress Bar -->
+                        <div class="space-y-2.5 pt-2 border-t border-white/15">
+                            <div class="text-xs text-slate-300 font-medium">สัดส่วนการใช้เงินเดือน</div>
+                            <div class="w-full h-4 rounded-full bg-white/10 overflow-hidden flex">
+                                <div id="bar-room" class="bg-amber-400 h-full transition-all" style="width: 10%"></div>
+                                <div id="bar-fixed" class="bg-rose-400 h-full transition-all" style="width: 10%"></div>
+                                <div id="bar-study" class="bg-blue-500 h-full transition-all" style="width: 25%"></div>
+                                <div id="bar-remain" class="bg-emerald-400 h-full transition-all" style="width: 55%"></div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2 text-[11px] text-slate-300 pt-1">
+                                <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>ห้อง+น้ำไฟ <span id="pct-room" class="ml-auto font-semibold text-white">0%</span></div>
+                                <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>ผ่อน/อื่นๆ <span id="pct-fixed" class="ml-auto font-semibold text-white">0%</span></div>
+                                <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>สำรองไปเรียน <span id="pct-study" class="ml-auto font-semibold text-white">0%</span></div>
+                                <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>เหลือใช้รายวัน <span id="pct-remain" class="ml-auto font-semibold text-white">0%</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 px-1 py-1.5 flex items-center justify-around shadow-soft">
+        <button data-tab="meter" class="tab-btn flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl text-[#2563EB] font-semibold text-[10px]">
+            <span class="text-lg leading-none">🏠</span>
+            <span>น้ำ-ไฟ</span>
+        </button>
+        <button data-tab="expense" class="tab-btn flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl text-slate-500 text-[10px]">
+            <span class="text-lg leading-none">💰</span>
+            <span>รายจ่าย</span>
+        </button>
+        <button data-tab="youtube" class="tab-btn flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl text-slate-500 text-[10px]">
+            <span class="text-lg leading-none">▶️</span>
+            <span>YouTube</span>
+        </button>
+        <button data-tab="study" class="tab-btn flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl text-slate-500 text-[10px]">
+            <span class="text-lg leading-none">🎓</span>
+            <span>ไปเรียน</span>
+        </button>
+    </nav>
+
+    <!-- Fullscreen Screenshot Bill Card Modal -->
+    <div id="bill-card-modal" class="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="w-full max-w-[380px] space-y-3 my-auto fade-in">
+            <div class="flex items-center justify-between text-white px-1">
+                <span class="text-xs font-medium">📸 แคปหน้าจอส่วนกรอบสีขาวนี้ส่งไลน์ได้เลย</span>
+                <button id="close-bill-card-modal" class="px-3 py-1 rounded-full bg-white/20 hover:bg-white/30 text-xs font-semibold">ปิด ✕</button>
+            </div>
+            <div id="yt-bill-card-modal-body"></div>
+        </div>
+    </div>
+
+    <!-- Settings Modal (PromptPay / QR Upload / Default Salary) -->
+    <div id="settings-modal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-card space-y-4 fade-in">
+            <div class="flex items-center justify-between">
+                <h3 class="font-bold text-lg text-slate-900">⚙️ ตั้งค่าเริ่มต้น & พร้อมเพย์</h3>
+                <button id="close-settings" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100">✕</button>
+            </div>
+            <div class="space-y-3 text-sm">
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">เงินเดือนเริ่มต้น (บาท)</label>
+                    <input type="number" id="set-salary" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 font-bold">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">หมายเลขพร้อมเพย์ (เบอร์โทร หรือ เลขบัตรประชาชน)</label>
+                    <input type="text" id="set-pp-id" placeholder="เช่น 0812345678" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">ชื่อบัญชี</label>
+                        <input type="text" id="set-pp-name" placeholder="ชื่อ-นามสกุล" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">ธนาคาร</label>
+                        <input type="text" id="set-pp-bank" placeholder="เช่น กสิกรไทย / SCB" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">อัปโหลดรูป QR Code พร้อมเพย์ของคุณเอง (ถ้าต้องการ)</label>
+                    <div class="flex items-center gap-2">
+                        <label class="px-3 py-2 rounded-xl bg-blue-50 text-[#2563EB] text-xs font-semibold cursor-pointer hover:bg-blue-100">
+                            เลือกไฟล์รูป QR
+                            <input type="file" id="set-qr-file" accept="image/*" class="hidden">
+                        </label>
+                        <button type="button" id="btn-clear-qr" class="text-xs text-rose-500 hover:underline">ลบรูปที่อัปโหลด</button>
+                    </div>
+                </div>
+            </div>
+            <div class="flex gap-2 pt-2">
+                <button id="btn-save-settings" class="flex-1 py-2.5 rounded-xl bg-[#2563EB] text-white font-semibold text-sm">บันทึกการตั้งค่า</button>
+                <button id="btn-reset-all" class="px-3.5 py-2.5 rounded-xl bg-rose-50 text-rose-600 font-semibold text-xs hover:bg-rose-100">รีเซ็ตค่าเริ่มต้น</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-slate-900 text-white text-xs font-medium shadow-card"></div>
+
+    <script>
+        const STORAGE_KEY = 'smart_finance_study_planner_v1';
+        const TH_MONTHS = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+        const TH_MONTHS_SHORT = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+
+        const DEFAULT_DATA = {
+            settings: {
+                defaultSalary: 14250,
+                promptpayId: '',
+                promptpayName: 'ชื่อบัญชีของคุณ',
+                promptpayBank: 'พร้อมเพย์ / PromptPay',
+                customQrDataUrl: ''
+            },
+            meters: [
+                { id: 'm1', month: 'เมษายน', year: '2026', room: 500, common: 100, elecPrev: 452, elecCurr: 461, elecRate: 5.5, waterPrev: 22, waterCurr: 23, waterRate: 35 },
+                { id: 'm2', month: 'พฤษภาคม', year: '2026', room: 500, common: 100, elecPrev: 461, elecCurr: 535, elecRate: 5.5, waterPrev: 23, waterCurr: 25, waterRate: 35 },
+                { id: 'm3', month: 'มิถุนายน', year: '2026', room: 500, common: 100, elecPrev: 535, elecCurr: 626, elecRate: 5.5, waterPrev: 25, waterCurr: 26, waterRate: 35 },
+                { id: 'm4', month: 'กรกฎาคม', year: '2026', room: 500, common: 100, elecPrev: 626, elecCurr: 692, elecRate: 5.75, waterPrev: 26, waterCurr: 27, waterRate: 35 },
+                { id: 'm5', month: 'สิงหาคม', year: '2026', room: 500, common: 100, elecPrev: 692, elecCurr: 738, elecRate: 5.75, waterPrev: 27, waterCurr: 28, waterRate: 35 },
+                { id: 'm6', month: 'กันยายน', year: '2026', room: 500, common: 100, elecPrev: 738, elecCurr: 799, elecRate: 5.75, waterPrev: 28, waterCurr: 29, waterRate: 35 },
+                { id: 'm7', month: 'ตุลาคม', year: '2026', room: 500, common: 100, elecPrev: 799, elecCurr: 861, elecRate: 7.5, waterPrev: 29, waterCurr: 31, waterRate: 37 },
+                { id: 'm8', month: 'พฤศจิกายน', year: '2026', room: 500, common: 100, elecPrev: 861, elecCurr: 919, elecRate: 3.26, waterPrev: 31, waterCurr: 35, waterRate: 37 },
+                { id: 'm9', month: 'ธันวาคม', year: '2026', room: 500, common: 100, elecPrev: 919, elecCurr: 966, elecRate: 3.26, waterPrev: 35, waterCurr: 36, waterRate: 37 },
+            ],
+            salaries: {},
+            expenses: {
+                '2026': {
+                    'พฤษภาคม': [
+                        { id: 'e1', cat: 'ที่พัก', name: 'ที่พัก', amount: 184.50, paid: true },
+                        { id: 'e2', cat: 'ผ่อนสินค้า', name: 'ชั้นวางหนังสือ', amount: 161.33, paid: true },
+                        { id: 'e3', cat: 'ผ่อนสินค้า', name: 'โต๊ะทำงาน', amount: 168.38, paid: true },
+                    ],
+                    'มิถุนายน': [
+                        { id: 'e4', cat: 'ที่พัก', name: 'ที่พัก', amount: 577.00, paid: true },
+                        { id: 'e5', cat: 'ผ่อนสินค้า', name: 'ชั้นวางหนังสือ', amount: 161.33, paid: true },
+                        { id: 'e6', cat: 'ผ่อนสินค้า', name: 'โต๊ะทำงาน', amount: 168.38, paid: true },
+                        { id: 'e7', cat: 'ผ่อนสินค้า', name: 'ตู้เย็น', amount: 480.40, paid: true },
+                        { id: 'e8', cat: 'ผ่อนสินค้า', name: 'เก้าอี้ทำงาน', amount: 196.67, paid: true },
+                        { id: 'e9', cat: 'ส่วนตัว', name: 'Dermatrix', amount: 91.69, paid: true },
+                    ],
+                    'กรกฎาคม': [
+                        { id: 'e10', cat: 'ที่พัก', name: 'ที่พัก', amount: 635.50, paid: true },
+                        { id: 'e11', cat: 'ผ่อนสินค้า', name: 'ชั้นวางหนังสือ', amount: 161.33, paid: true },
+                        { id: 'e12', cat: 'ผ่อนสินค้า', name: 'โต๊ะทำงาน', amount: 168.38, paid: true },
+                        { id: 'e13', cat: 'ผ่อนสินค้า', name: 'ตู้เย็น', amount: 480.40, paid: true },
+                        { id: 'e14', cat: 'ผ่อนสินค้า', name: 'เก้าอี้ทำงาน', amount: 196.67, paid: true },
+                        { id: 'e15', cat: 'ส่วนตัว', name: 'Dermatrix', amount: 91.69, paid: true },
+                        { id: 'e16', cat: 'อื่นๆ', name: 'True money', amount: 368.45, paid: true },
+                    ],
+                    'สิงหาคม': [
+                        { id: 'e17', cat: 'ที่พัก', name: 'ที่พัก', amount: 514.50, paid: true },
+                        { id: 'e18', cat: 'ผ่อนสินค้า', name: 'โต๊ะทำงาน', amount: 168.38, paid: true },
+                        { id: 'e19', cat: 'ผ่อนสินค้า', name: 'ตู้เย็น', amount: 480.40, paid: true },
+                        { id: 'e20', cat: 'ผ่อนสินค้า', name: 'เก้าอี้ทำงาน', amount: 196.67, paid: true },
+                        { id: 'e21', cat: 'ส่วนตัว', name: 'Dermatrix', amount: 61.69, paid: true },
+                    ],
+                    'กันยายน': [
+                        { id: 'e22', cat: 'ที่พัก', name: 'ที่พัก', amount: 399.50, paid: true },
+                        { id: 'e23', cat: 'ผ่อนสินค้า', name: 'ตู้เย็น', amount: 480.40, paid: true },
+                    ],
+                    'ตุลาคม': [
+                        { id: 'e24', cat: 'ที่พัก', name: 'ที่พัก', amount: 485.75, paid: true },
+                        { id: 'e25', cat: 'ผ่อนสินค้า', name: 'ตู้เย็น', amount: 480.40, paid: true },
+                        { id: 'e26', cat: 'อื่นๆ', name: 'True money', amount: 307.17, paid: true },
+                        { id: 'e27', cat: 'ส่วนตัว', name: 'คีย์บอร์ด', amount: 946.00, paid: true },
+                        { id: 'e28', cat: 'ผ่อนสินค้า', name: 'บัตรเครดิต', amount: 1120.00, paid: true },
+                    ],
+                    'พฤศจิกายน': [
+                        { id: 'e29', cat: 'ที่พัก', name: 'ที่พัก', amount: 639.00, paid: true },
+                        { id: 'e30', cat: 'ส่วนตัว', name: 'Hirono Harry', amount: 380.00, paid: true },
+                        { id: 'e31', cat: 'ส่วนตัว', name: 'คีย์บอร์ด', amount: 946.00, paid: true },
+                    ],
+                    'ธันวาคม': [
+                        { id: 'e32', cat: 'ที่พัก', name: 'ที่พัก', amount: 437.08, paid: true },
+                        { id: 'e33', cat: 'ส่วนตัว', name: 'Dr.PONG Y2B', amount: 227.00, paid: true },
+                        { id: 'e34', cat: 'ส่วนตัว', name: 'Hirono V.9', amount: 63.34, paid: true },
+                        { id: 'e35', cat: 'อื่นๆ', name: 'Hirono คืนแก้ม', amount: 290.00, paid: true },
+                        { id: 'e36', cat: 'อื่นๆ', name: 'True money', amount: 422.00, paid: true },
+                        { id: 'e37', cat: 'อื่นๆ', name: 'ของที่แก้มซื้อให้', amount: 100.00, paid: true },
+                    ],
+                },
+                '2027': {
+                    'มกราคม': [
+                        { id: 'e27-1', cat: 'ที่พัก', name: 'ที่พัก', amount: 290.22, paid: false },
+                        { id: 'e27-2', cat: 'อื่นๆ', name: 'ให้แก้ม', amount: 108.00, paid: false },
+                        { id: 'e27-3', cat: 'ส่วนตัว', name: 'กางเกงทำงาน', amount: 280.00, paid: false },
+                    ]
+                }
+            },
+            ytMembers: [
+                { id: 'u1', name: 'Sarocha', price: 66.50, prepaid: 0, paidMonths: { '2026-ธันวาคม': true } },
+                { id: 'u2', name: 'century 99', price: 66.50, prepaid: 0, paidMonths: { '2026-ธันวาคม': true } },
+                { id: 'u3', name: 'Chonthicha', price: 66.50, prepaid: 0, paidMonths: { '2026-ธันวาคม': true } },
+                { id: 'u4', name: 'kodchakorn', price: 66.50, prepaid: 0, paidMonths: { '2026-ธันวาคม': true } },
+                { id: 'u5', name: 'Shogul', price: 66.50, prepaid: 0, paidMonths: { '2026-ธันวาคม': true } },
+                { id: 'u6', name: 'apisara', price: 66.50, prepaid: 0, paidMonths: { '2026-ธันวาคม': true } },
+            ],
+            studyPlan: {
+                trips: 4, travelPer: 500, toll: 400, hotel: 1200, other: 600,
+                salary: 14250, days: 30, roomUtil: 500, fixedOther: 1000
+            }
+        };
+
+        let state = loadState();
+        let expYear = '2027';
+        let expMonth = 'มกราคม';
+        let ytYear = '2027';
+        let ytMonth = 'มกราคม';
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) return JSON.parse(raw);
+            } catch (e) {}
+            return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        }
+        function saveState(msg) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            if (msg) toast(msg);
+        }
+        function toast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+        }
+        function fmt(n) {
+            return Number(n || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+        function copyText(text, label = 'คัดลอกข้อความเรียบร้อย') {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+            } else {
+                fallbackCopy(text);
+            }
+            toast(label);
+        }
+        function fallbackCopy(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+        }
+
+        // Populate Month Selects
+        document.getElementById('m-month').innerHTML = TH_MONTHS.map((m, i) => `<option value="${m}" ${i === 0 ? 'selected' : ''}>${m}</option>`).join('');
+        document.getElementById('yt-month-select').innerHTML = TH_MONTHS.map(m => `<option value="${m}" ${m === ytMonth ? 'selected' : ''}>${m}</option>`).join('');
+
+        // Tab Navigation
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-section').forEach(s => s.classList.toggle('hidden', s.id !== `tab-${tabName}`));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                const active = btn.dataset.tab === tabName;
+                if (btn.closest('header')) {
+                    btn.className = `tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition-all ${active ? 'bg-white text-[#2563EB] shadow-sm' : 'text-slate-600 hover:text-slate-900'}`;
+                } else {
+                    btn.className = `tab-btn flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl text-[10px] ${active ? 'text-[#2563EB] font-semibold' : 'text-slate-500'}`;
+                }
+            });
+            if (tabName === 'meter') renderMeterHistory();
+            if (tabName === 'expense') renderExpenses();
+            if (tabName === 'youtube') renderYouTube();
+            if (tabName === 'study') calcStudy();
+        }
+        document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+        // =========================================
+        // TAB 1: METER LOGIC
+        // =========================================
+        function calcMeter() {
+            const room = +document.getElementById('m-room').value || 0;
+            const common = +document.getElementById('m-common').value || 0;
+            const ep = +document.getElementById('m-elec-prev').value || 0;
+            const ec = +document.getElementById('m-elec-curr').value || 0;
+            const er = +document.getElementById('m-elec-rate').value || 0;
+            const wp = +document.getElementById('m-water-prev').value || 0;
+            const wc = +document.getElementById('m-water-curr').value || 0;
+            const wr = +document.getElementById('m-water-rate').value || 0;
+
+            const eu = Math.max(0, ec - ep);
+            const wu = Math.max(0, wc - wp);
+            const eCost = eu * er;
+            const wCost = wu * wr;
+            const total = room + common + eCost + wCost;
+            const net = total - room;
+
+            document.getElementById('m-elec-u').textContent = eu;
+            document.getElementById('m-water-u').textContent = wu;
+            document.getElementById('m-elec-cost').textContent = '฿' + fmt(eCost);
+            document.getElementById('m-water-cost').textContent = '฿' + fmt(wCost);
+            document.getElementById('m-room-show').textContent = room;
+            document.getElementById('m-room-deduct').textContent = room;
+            document.getElementById('m-room-common-sum').textContent = '฿' + fmt(room + common);
+            document.getElementById('m-total').textContent = '฿' + fmt(total);
+            document.getElementById('m-net').textContent = '฿' + fmt(net);
+
+            return {
+                month: document.getElementById('m-month').value,
+                year: document.getElementById('m-year').value,
+                room, common, elecPrev: ep, elecCurr: ec, elecRate: er,
+                waterPrev: wp, waterCurr: wc, waterRate: wr, eu, wu, eCost, wCost, total, net
+            };
+        }
+
+        document.querySelectorAll('.meter-input').forEach(el => el.addEventListener('input', calcMeter));
+        document.querySelectorAll('.pe-btn').forEach(b => b.addEventListener('click', () => {
+            document.getElementById('m-elec-rate').value = b.dataset.pe;
+            document.querySelectorAll('.pe-btn').forEach(x => x.className = 'pe-btn px-2 py-0.5 rounded-lg text-[11px] bg-white border border-amber-300 text-amber-800');
+            b.className = 'pe-btn px-2 py-0.5 rounded-lg text-[11px] bg-amber-600 text-white font-semibold';
+            calcMeter();
+        }));
+        document.querySelectorAll('.pw-btn').forEach(b => b.addEventListener('click', () => {
+            document.getElementById('m-water-rate').value = b.dataset.pw;
+            document.querySelectorAll('.pw-btn').forEach(x => x.className = 'pw-btn px-2 py-0.5 rounded-lg text-[11px] bg-white border border-sky-300 text-sky-800');
+            b.className = 'pw-btn px-2 py-0.5 rounded-lg text-[11px] bg-sky-600 text-white font-semibold';
+            calcMeter();
+        }));
+        document.getElementById('btn-load-last-meter').addEventListener('click', () => {
+            const last = state.meters[state.meters.length - 1];
+            if (!last) return;
+            document.getElementById('m-elec-prev').value = last.elecCurr;
+            document.getElementById('m-elec-curr').value = last.elecCurr + 40;
+            document.getElementById('m-elec-rate').value = last.elecRate;
+            document.getElementById('m-water-prev').value = last.waterCurr;
+            document.getElementById('m-water-curr').value = last.waterCurr + 2;
+            document.getElementById('m-water-rate').value = last.waterRate;
+            calcMeter();
+            toast('ดึงเลขมิเตอร์ล่าสุดแล้ว');
+        });
+
+        function renderMeterHistory() {
+            document.getElementById('meter-count-badge').textContent = `${state.meters.length} เดือน`;
+            document.getElementById('meter-history-list').innerHTML = [...state.meters].reverse().map(m => {
+                const eu = Math.max(0, m.elecCurr - m.elecPrev);
+                const wu = Math.max(0, m.waterCurr - m.waterPrev);
+                const net = eu * m.elecRate + wu * m.waterRate + m.common;
+                const total = net + m.room;
+                return `<div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="font-bold text-sm text-slate-900">${m.month} ${m.year}</div>
+                        <div class="text-[11px] text-slate-500 mt-0.5">⚡ ${m.elecPrev}→${m.elecCurr} (${eu}×${m.elecRate}) • 💧 ${m.waterPrev}→${m.waterCurr} (${wu}×${m.waterRate})</div>
+                        <div class="text-[11px] text-slate-400">รวมค่าห้อง ฿${fmt(total)}</div>
+                    </div>
+                    <div class="text-right shrink-0 flex items-center gap-2">
+                        <div>
+                            <div class="font-bold text-sm text-[#10B981]">฿${fmt(net)}</div>
+                            <div class="text-[10px] text-slate-400">หักค่าห้องแล้ว</div>
+                        </div>
+                        <button onclick="deleteMeter('${m.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 text-xs">🗑️</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+        function deleteMeter(id) {
+            state.meters = state.meters.filter(m => m.id !== id);
+            saveState('ลบประวัติมิเตอร์แล้ว');
+            renderMeterHistory();
+        }
+        document.getElementById('btn-save-meter').addEventListener('click', () => {
+            const r = calcMeter();
+            state.meters.push({ id: 'm-' + Date.now(), month: r.month, year: r.year, room: r.room, common: r.common, elecPrev: r.elecPrev, elecCurr: r.elecCurr, elecRate: r.elecRate, waterPrev: r.waterPrev, waterCurr: r.waterCurr, waterRate: r.waterRate });
+            saveState(`บันทึกมิเตอร์ ${r.month} ${r.year} แล้ว`);
+            renderMeterHistory();
+        });
+        document.getElementById('btn-push-meter').addEventListener('click', () => {
+            const r = calcMeter();
+            state.meters.push({ id: 'm-' + Date.now(), month: r.month, year: r.year, room: r.room, common: r.common, elecPrev: r.elecPrev, elecCurr: r.elecCurr, elecRate: r.elecRate, waterPrev: r.waterPrev, waterCurr: r.waterCurr, waterRate: r.waterRate });
+            if (!state.expenses[r.year]) state.expenses[r.year] = {};
+            if (!state.expenses[r.year][r.month]) state.expenses[r.year][r.month] = [];
+            state.expenses[r.year][r.month].unshift({
+                id: 'e-m-' + Date.now(),
+                cat: 'ที่พัก',
+                name: `ที่พัก (น้ำ+ไฟ+ส่วนกลาง ${r.month})`,
+                amount: +r.net.toFixed(2),
+                paid: false
+            });
+            saveState(`ส่งยอดสุทธิ ฿${fmt(r.net)} เข้าแท็บรายจ่าย ${r.month} ${r.year} แล้ว`);
+            expYear = r.year;
+            expMonth = r.month;
+            switchTab('expense');
+        });
+
+        // =========================================
+        // TAB 2: EXPENSE & SALARY LOGIC
+        // =========================================
+        function getSalary(yr, mo) {
+            const k = `${yr}-${mo}`;
+            return state.salaries[k] !== undefined ? Number(state.salaries[k]) : Number(state.settings.defaultSalary || 14250);
+        }
+        function renderExpenses() {
+            document.querySelectorAll('.yr-btn').forEach(b => {
+                const active = b.dataset.yr === expYear;
+                b.className = `yr-btn px-3 py-1 rounded-lg text-xs font-bold transition-all ${active ? 'bg-white text-[#2563EB] shadow-sm' : 'text-slate-500'}`;
+            });
+            document.getElementById('expense-month-pills').innerHTML = TH_MONTHS.map((m, i) => {
+                const active = m === expMonth;
+                return `<button onclick="selectExpMonth('${m}')" class="px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 transition-all ${active ? 'bg-[#2563EB] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${TH_MONTHS_SHORT[i]}</button>`;
+            }).join('');
+
+            const salary = getSalary(expYear, expMonth);
+            document.getElementById('exp-salary-input').value = salary;
+            document.getElementById('exp-list-title').textContent = `${expMonth} ${expYear}`;
+
+            if (!state.expenses[expYear]) state.expenses[expYear] = {};
+            const list = state.expenses[expYear][expMonth] || [];
+            const totalExp = list.reduce((s, x) => s + Number(x.amount), 0);
+            const paidCount = list.filter(x => x.paid).length;
+            const remain = salary - totalExp;
+
+            document.getElementById('exp-card-salary').textContent = '฿' + fmt(salary);
+            document.getElementById('exp-card-total').textContent = '฿' + fmt(totalExp);
+            document.getElementById('exp-paid-progress').textContent = `${paidCount}/${list.length} จ่ายแล้ว`;
+            const remainEl = document.getElementById('exp-card-remain');
+            remainEl.textContent = '฿' + fmt(remain);
+            remainEl.className = `text-2xl font-bold mt-1 ${remain < 0 ? 'text-[#EF4444]' : 'text-[#10B981]'}`;
+
+            const catBadge = (c) => {
+                if (c === 'ที่พัก') return 'bg-amber-50 text-amber-700 border-amber-200';
+                if (c === 'ผ่อนสินค้า') return 'bg-purple-50 text-purple-700 border-purple-200';
+                if (c === 'ส่วนตัว') return 'bg-blue-50 text-[#2563EB] border-blue-200';
+                return 'bg-slate-100 text-slate-600 border-slate-200';
+            };
+
+            document.getElementById('exp-list-container').innerHTML = list.length
+                ? list.map(item => `
+                    <div class="px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50/70 transition-colors">
+                        <div class="flex items-center gap-3 min-w-0 flex-1">
+                            <button onclick="toggleExpPaid('${item.id}')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border shrink-0 transition-all ${item.paid ? 'bg-emerald-50 text-[#10B981] border-emerald-200' : 'bg-rose-50 text-[#EF4444] border-rose-200'}">
+                                ${item.paid ? '✓ จ่ายแล้ว' : 'ยังไม่จ่าย'}
+                            </button>
+                            <div class="min-w-0">
+                                <div class="font-semibold text-sm text-slate-900 truncate ${item.paid ? 'line-through text-slate-400' : ''}">${item.name}</div>
+                                <span class="inline-block text-[10px] px-2 py-0.5 rounded-md border mt-0.5 ${catBadge(item.cat)}">${item.cat}</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span class="font-bold text-sm sm:text-base text-slate-900">฿${fmt(item.amount)}</span>
+                            <button onclick="editExp('${item.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-[#2563EB] hover:bg-blue-50 text-xs">✏️</button>
+                            <button onclick="deleteExp('${item.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-[#EF4444] hover:bg-rose-50 text-xs">🗑️</button>
+                        </div>
+                    </div>
+                `).join('')
+                : `<div class="p-8 text-center text-sm text-slate-400">ยังไม่มีรายการรายจ่ายในเดือน ${expMonth} ${expYear}</div>`;
+        }
+        document.querySelectorAll('.yr-btn').forEach(b => b.addEventListener('click', () => { expYear = b.dataset.yr; renderExpenses(); }));
+        function selectExpMonth(m) { expMonth = m; renderExpenses(); }
+        document.getElementById('exp-salary-input').addEventListener('change', e => {
+            state.salaries[`${expYear}-${expMonth}`] = +e.target.value || 0;
+            saveState('อัปเดตเงินเดือนแล้ว');
+            renderExpenses();
+        });
+        document.getElementById('exp-form').addEventListener('submit', e => {
+            e.preventDefault();
+            const editId = document.getElementById('exp-edit-id').value;
+            const cat = document.getElementById('exp-cat').value;
+            const name = document.getElementById('exp-name').value.trim();
+            const amount = +document.getElementById('exp-amount').value || 0;
+            if (!state.expenses[expYear]) state.expenses[expYear] = {};
+            if (!state.expenses[expYear][expMonth]) state.expenses[expYear][expMonth] = [];
+            const list = state.expenses[expYear][expMonth];
+            if (editId) {
+                const idx = list.findIndex(x => x.id === editId);
+                if (idx >= 0) list[idx] = { ...list[idx], cat, name, amount };
+                document.getElementById('exp-edit-id').value = '';
+                document.getElementById('exp-submit-btn').textContent = 'บันทึก';
+                toast('แก้ไขรายการแล้ว');
+            } else {
+                list.unshift({ id: 'e-' + Date.now(), cat, name, amount, paid: false });
+                toast('เพิ่มรายการแล้ว');
+            }
+            saveState();
+            e.target.reset();
+            renderExpenses();
+        });
+        function toggleExpPaid(id) {
+            const item = (state.expenses[expYear][expMonth] || []).find(x => x.id === id);
+            if (item) { item.paid = !item.paid; saveState(); renderExpenses(); }
+        }
+        function editExp(id) {
+            const item = (state.expenses[expYear][expMonth] || []).find(x => x.id === id);
+            if (!item) return;
+            document.getElementById('exp-edit-id').value = item.id;
+            document.getElementById('exp-cat').value = item.cat;
+            document.getElementById('exp-name').value = item.name;
+            document.getElementById('exp-amount').value = item.amount;
+            document.getElementById('exp-submit-btn').textContent = 'อัปเดต';
+            document.getElementById('exp-name').focus();
+        }
+        function deleteExp(id) {
+            state.expenses[expYear][expMonth] = (state.expenses[expYear][expMonth] || []).filter(x => x.id !== id);
+            saveState('ลบรายการแล้ว');
+            renderExpenses();
+        }
+
+        // =========================================
+        // TAB 3: YOUTUBE PREMIUM + SCREENSHOT CARD
+        // =========================================
+        function getQrUrl(amount) {
+            if (state.settings.customQrDataUrl) return state.settings.customQrDataUrl;
+            const pp = (state.settings.promptpayId || '').replace(/[^0-9]/g, '');
+            if (pp.length >= 10) {
+                return `https://promptpay.io/${pp}/${Number(amount).toFixed(2)}.png`;
+            }
+            return '';
+        }
+
+        function buildBillCardHTML() {
+            const key = `${ytYear}-${ytMonth}`;
+            const qrUrl = getQrUrl(state.ytMembers[0]?.price || 66.5);
+            const rows = state.ytMembers.map((m, i) => {
+                const isPaid = !!(m.paidMonths && m.paidMonths[key]);
+                return `<div class="flex items-center justify-between py-2 px-3 rounded-xl ${isPaid ? 'bg-emerald-50/80 border border-emerald-100' : 'bg-rose-50/90 border border-rose-200'}">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0 ${isPaid ? 'bg-[#10B981] text-white' : 'bg-[#EF4444] text-white'}">
+                            ${isPaid ? '✓' : '!'}
+                        </span>
+                        <div class="min-w-0">
+                            <div class="font-semibold text-xs text-slate-900 truncate">${i + 1}. ${m.name}</div>
+                            ${m.prepaid > 0 ? `<div class="text-[10px] font-semibold text-[#2563EB]">⏩ จ่ายล่วงหน้า ${m.prepaid} เดือน</div>` : ''}
+                        </div>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <div class="text-xs font-bold ${isPaid ? 'text-[#10B981]' : 'text-[#EF4444]'}">${isPaid ? 'จ่ายแล้ว' : 'ยังไม่จ่าย'}</div>
+                        <div class="text-[10px] text-slate-500">฿${fmt(m.price)}</div>
+                    </div>
+                </div>`;
+            }).join('');
+
+            return `<div class="bill-card-frame rounded-3xl overflow-hidden shadow-card">
+                <div class="bg-gradient-to-r from-red-600 to-rose-600 text-white px-5 py-4 text-center">
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/20 text-[10px] font-semibold mb-1">
+                        ▶️ YouTube Premium Family
+                    </div>
+                    <h4 class="font-bold text-lg leading-tight">เรียกเก็บ YouTube Premium</h4>
+                    <p class="text-xs text-red-100 mt-0.5">ประจำเดือน ${ytMonth} ${ytYear}</p>
+                    <div class="mt-2.5 inline-block px-4 py-1 rounded-full bg-white text-red-600 font-bold text-sm shadow-sm">
+                        คนละ ฿${fmt(state.ytMembers[0]?.price || 66.5)} / เดือน
+                    </div>
+                </div>
+                <div class="p-4 space-y-2 bg-white">
+                    ${rows}
+                </div>
+                <div class="px-5 py-4 bg-slate-50 border-t border-slate-200 text-center space-y-2">
+                    <div class="text-[11px] font-semibold text-slate-600">ช่องทางการโอนเงิน (${state.settings.promptpayBank || 'PromptPay'})</div>
+                    ${qrUrl
+                        ? `<img src="${qrUrl}" alt="PromptPay QR Code" class="w-40 h-40 mx-auto rounded-2xl border border-slate-200 bg-white p-1.5 object-contain">`
+                        : `<div class="w-40 h-40 mx-auto rounded-2xl border-2 border-dashed border-slate-300 bg-white flex flex-col items-center justify-center p-3 text-[10px] text-slate-400">
+                            <span class="text-2xl mb-1">📱</span>
+                            ตั้งค่าเบอร์พร้อมเพย์<br>หรืออัปโหลดรูป QR<br>ได้ที่ปุ่ม ⚙️ มุมบนขวา
+                        </div>`
+                    }
+                    <div class="text-xs font-bold text-slate-900">${state.settings.promptpayName || 'ชื่อบัญชีของคุณ'}</div>
+                    ${state.settings.promptpayId ? `<div class="text-xs text-[#2563EB] font-semibold">พร้อมเพย์: ${state.settings.promptpayId}</div>` : ''}
+                    <div class="text-[10px] text-slate-400 pt-1">โอนแล้วส่งสลิปในแชทกลุ่มได้เลยครับ 🙏</div>
+                </div>
+            </div>`;
+        }
+
+        function renderYouTube() {
+            const key = `${ytYear}-${ytMonth}`;
+            let paidCount = 0;
+            let collected = 0;
+            const totalPkg = state.ytMembers.reduce((s, m) => s + Number(m.price), 0);
+
+            document.getElementById('yt-members-list').innerHTML = state.ytMembers.map((m, idx) => {
+                const isPaid = !!(m.paidMonths && m.paidMonths[key]);
+                if (isPaid) { paidCount++; collected += Number(m.price); }
+                return `<div class="bg-white rounded-2xl p-4 shadow-soft border border-slate-100 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="w-7 h-7 rounded-full bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0">${idx + 1}</span>
+                            <input type="text" value="${m.name}" onchange="updateYtMember('${m.id}','name',this.value)" class="font-bold text-sm text-slate-900 bg-transparent border-b border-transparent focus:border-[#2563EB] focus:outline-none w-32 sm:w-40">
+                        </div>
+                        <button onclick="toggleYtPaid('${m.id}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all ${isPaid ? 'bg-emerald-50 text-[#10B981] border-emerald-200' : 'bg-rose-50 text-[#EF4444] border-rose-200'}">
+                            ${isPaid ? '✓ จ่ายแล้ว' : 'ยังไม่จ่าย'}
+                        </button>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100 text-xs">
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-slate-500">ยอด/เดือน:</span>
+                            <input type="number" step="0.01" value="${m.price}" onchange="updateYtMember('${m.id}','price',+this.value)" class="w-20 px-2 py-1 rounded-lg bg-slate-50 border border-slate-200 font-bold text-right">
+                            <span class="text-slate-500">฿</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-slate-500">จ่ายล่วงหน้า:</span>
+                            <button onclick="changePrepaid('${m.id}', -1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">-</button>
+                            <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${m.prepaid > 0 ? 'bg-blue-50 text-[#2563EB]' : 'bg-slate-100 text-slate-500'}">
+                                ${m.prepaid > 0 ? `ล่วงหน้า ${m.prepaid} เดือน` : '0 เดือน'}
+                            </span>
+                            <button onclick="changePrepaid('${m.id}', 1)" class="w-7 h-7 rounded-lg bg-blue-50 hover:bg-blue-100 font-bold text-[#2563EB]">+</button>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+
+            document.getElementById('yt-kpi-total').textContent = '฿' + fmt(totalPkg);
+            document.getElementById('yt-kpi-paid').textContent = `${paidCount}/${state.ytMembers.length} คน`;
+            document.getElementById('yt-kpi-unpaid').textContent = `${state.ytMembers.length - paidCount} คน`;
+            document.getElementById('yt-kpi-collected').textContent = '฿' + fmt(collected);
+
+            const html = buildBillCardHTML();
+            document.getElementById('yt-bill-card-inline').innerHTML = html;
+            document.getElementById('yt-bill-card-modal-body').innerHTML = html;
+        }
+
+        document.getElementById('yt-month-select').addEventListener('change', e => { ytMonth = e.target.value; renderYouTube(); });
+        document.getElementById('yt-year-select').addEventListener('change', e => { ytYear = e.target.value; renderYouTube(); });
+        function toggleYtPaid(id) {
+            const key = `${ytYear}-${ytMonth}`;
+            const m = state.ytMembers.find(x => x.id === id);
+            if (!m) return;
+            if (!m.paidMonths) m.paidMonths = {};
+            m.paidMonths[key] = !m.paidMonths[key];
+            saveState();
+            renderYouTube();
+        }
+        function updateYtMember(id, field, val) {
+            const m = state.ytMembers.find(x => x.id === id);
+            if (!m) return;
+            m[field] = val;
+            saveState('อัปเดตข้อมูลสมาชิกแล้ว');
+            renderYouTube();
+        }
+        function changePrepaid(id, delta) {
+            const m = state.ytMembers.find(x => x.id === id);
+            if (!m) return;
+            m.prepaid = Math.max(0, (m.prepaid || 0) + delta);
+            saveState();
+            renderYouTube();
+        }
+        function openBillCardModal() {
+            renderYouTube();
+            const modal = document.getElementById('bill-card-modal');
+            modal.classList.remove('hidden'); modal.classList.add('flex');
+        }
+        document.getElementById('btn-open-bill-card').addEventListener('click', openBillCardModal);
+        document.getElementById('close-bill-card-modal').addEventListener('click', () => {
+            const modal = document.getElementById('bill-card-modal');
+            modal.classList.add('hidden'); modal.classList.remove('flex');
+        });
+        document.getElementById('btn-copy-yt-summary').addEventListener('click', () => {
+            const key = `${ytYear}-${ytMonth}`;
+            const lines = state.ytMembers.map((m, i) => {
+                const ok = !!(m.paidMonths && m.paidMonths[key]);
+                const pp = m.prepaid > 0 ? ` (ล่วงหน้า ${m.prepaid} ด.)` : '';
+                return `${i + 1}. ${m.name} — ${ok ? '✅ จ่ายแล้ว' : '❌ ยังไม่จ่าย'}${pp}`;
+            }).join('\n');
+            const msg = `📢 เรียกเก็บ YouTube Premium เดือน ${ytMonth} ${ytYear}\nยอดคนละ ฿${fmt(state.ytMembers[0]?.price || 66.5)}\n\n${lines}\n\n${state.settings.promptpayId ? `โอนพร้อมเพย์: ${state.settings.promptpayId} (${state.settings.promptpayName})` : ''}`;
+            copyText(msg, 'ก๊อปข้อความสรุปส่งไลน์กลุ่มแล้ว');
+        });
+
+        // =========================================
+        // TAB 4: STUDY PLANNER LOGIC
+        // =========================================
+        function loadStudyInputs() {
+            const sp = state.studyPlan;
+            document.getElementById('st-trips').value = sp.trips;
+            document.getElementById('st-travel-per').value = sp.travelPer;
+            document.getElementById('st-toll').value = sp.toll;
+            document.getElementById('st-hotel').value = sp.hotel;
+            document.getElementById('st-other').value = sp.other;
+            document.getElementById('st-salary').value = sp.salary;
+            document.getElementById('st-days').value = sp.days;
+            document.getElementById('st-room-util').value = sp.roomUtil;
+            document.getElementById('st-fixed-other').value = sp.fixedOther;
+        }
+        function calcStudy() {
+            const trips = +document.getElementById('st-trips').value || 0;
+            const travelPer = +document.getElementById('st-travel-per').value || 0;
+            const travelSum = trips * travelPer;
+            const toll = +document.getElementById('st-toll').value || 0;
+            const hotel = +document.getElementById('st-hotel').value || 0;
+            const other = +document.getElementById('st-other').value || 0;
+            const totalStudy = travelSum + toll + hotel + other;
+
+            const salary = +document.getElementById('st-salary').value || 0;
+            const days = +document.getElementById('st-days').value || 30;
+            const roomUtil = +document.getElementById('st-room-util').value || 0;
+            const fixedOther = +document.getElementById('st-fixed-other').value || 0;
+
+            const netRemain = salary - roomUtil - fixedOther - totalStudy;
+            const perDay = netRemain / days;
+
+            state.studyPlan = { trips, travelPer, toll, hotel, other, salary, days, roomUtil, fixedOther };
+            saveState();
+
+            document.getElementById('st-travel-sum').textContent = '฿' + fmt(travelSum);
+            document.getElementById('st-total-study').textContent = '฿' + fmt(totalStudy);
+
+            const netEl = document.getElementById('st-net-remain');
+            netEl.textContent = '฿' + fmt(netRemain);
+            netEl.className = `text-3xl sm:text-4xl font-bold mt-1 ${netRemain < 0 ? 'text-rose-400' : 'text-emerald-400'}`;
+
+            document.getElementById('st-per-day').textContent = '฿' + Math.round(perDay).toLocaleString('th-TH');
+
+            const warn = document.getElementById('st-warning-box');
+            if (netRemain < 0) {
+                warn.className = 'p-3.5 rounded-2xl text-xs font-medium bg-rose-500/20 border border-rose-400/40 text-rose-200';
+                warn.innerHTML = '⚠️ <strong>งบติดลบ!</strong> รายจ่ายและเงินสำรองไปเรียนเกินเงินเดือน กรุณาปรับลดค่าใช้จ่ายหรือหาแหล่งสำรองเพิ่ม';
+            } else if (perDay < 150) {
+                warn.className = 'p-3.5 rounded-2xl text-xs font-medium bg-amber-500/20 border border-amber-400/40 text-amber-200';
+                warn.innerHTML = '⚠️ <strong>งบต่อวันค่อนข้างตึง!</strong> เหลือใช้น้อยกว่า 150 บาท/วัน แนะนำให้วางแผนมื้ออาหารและค่าเดินทางให้รัดกุม';
+            } else {
+                warn.className = 'hidden';
+            }
+
+            const denom = Math.max(1, salary);
+            const pRoom = Math.min(100, (roomUtil / denom) * 100);
+            const pFixed = Math.min(100, (fixedOther / denom) * 100);
+            const pStudy = Math.min(100, (totalStudy / denom) * 100);
+            const pRemain = Math.max(0, 100 - pRoom - pFixed - pStudy);
+
+            document.getElementById('bar-room').style.width = `${pRoom}%`;
+            document.getElementById('bar-fixed').style.width = `${pFixed}%`;
+            document.getElementById('bar-study').style.width = `${pStudy}%`;
+            document.getElementById('bar-remain').style.width = `${pRemain}%`;
+
+            document.getElementById('pct-room').textContent = `${pRoom.toFixed(0)}%`;
+            document.getElementById('pct-fixed').textContent = `${pFixed.toFixed(0)}%`;
+            document.getElementById('pct-study').textContent = `${pStudy.toFixed(0)}%`;
+            document.getElementById('pct-remain').textContent = `${pRemain.toFixed(0)}%`;
+        }
+        document.querySelectorAll('.study-input').forEach(i => i.addEventListener('input', calcStudy));
+        document.getElementById('st-pull-meter').addEventListener('click', () => {
+            const last = state.meters[state.meters.length - 1];
+            if (!last) return;
+            const total = last.room + last.common + (last.elecCurr - last.elecPrev) * last.elecRate + (last.waterCurr - last.waterPrev) * last.waterRate;
+            document.getElementById('st-room-util').value = Math.round(total);
+            calcStudy();
+            toast(`ดึงค่าห้องรวมน้ำไฟล่าสุด (${last.month}) ฿${Math.round(total)} แล้ว`);
+        });
+        document.getElementById('st-pull-exp').addEventListener('click', () => {
+            const list = (state.expenses[expYear] && state.expenses[expYear][expMonth]) || [];
+            const sumOther = list.filter(x => x.cat !== 'ที่พัก').reduce((s, x) => s + Number(x.amount), 0);
+            document.getElementById('st-fixed-other').value = Math.round(sumOther);
+            document.getElementById('st-salary').value = getSalary(expYear, expMonth);
+            calcStudy();
+            toast(`ดึงรายจ่ายอื่นเดือน ${expMonth} ฿${Math.round(sumOther)} แล้ว`);
+        });
+
+        // =========================================
+        // SETTINGS, BACKUP & RESTORE
+        // =========================================
+        const setModal = document.getElementById('settings-modal');
+        document.getElementById('open-settings').addEventListener('click', () => {
+            document.getElementById('set-salary').value = state.settings.defaultSalary;
+            document.getElementById('set-pp-id').value = state.settings.promptpayId || '';
+            document.getElementById('set-pp-name').value = state.settings.promptpayName || '';
+            document.getElementById('set-pp-bank').value = state.settings.promptpayBank || '';
+            setModal.classList.remove('hidden'); setModal.classList.add('flex');
+        });
+        document.getElementById('close-settings').addEventListener('click', () => { setModal.classList.add('hidden'); setModal.classList.remove('flex'); });
+        document.getElementById('set-qr-file').addEventListener('change', e => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                state.settings.customQrDataUrl = reader.result;
+                saveState('อัปโหลดรูป QR Code เรียบร้อย');
+                renderYouTube();
+            };
+            reader.readAsDataURL(file);
+        });
+        document.getElementById('btn-clear-qr').addEventListener('click', () => {
+            state.settings.customQrDataUrl = '';
+            saveState('ลบรูป QR Code แล้ว');
+            renderYouTube();
+        });
+        document.getElementById('btn-save-settings').addEventListener('click', () => {
+            state.settings.defaultSalary = +document.getElementById('set-salary').value || 14250;
+            state.settings.promptpayId = document.getElementById('set-pp-id').value.trim();
+            state.settings.promptpayName = document.getElementById('set-pp-name').value.trim();
+            state.settings.promptpayBank = document.getElementById('set-pp-bank').value.trim();
+            saveState('บันทึกการตั้งค่าแล้ว');
+            setModal.classList.add('hidden'); setModal.classList.remove('flex');
+            renderYouTube();
+        });
+        document.getElementById('btn-reset-all').addEventListener('click', () => {
+            state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+            saveState('รีเซ็ตข้อมูลกลับเป็นค่าเริ่มต้นแล้ว');
+            setModal.classList.add('hidden'); setModal.classList.remove('flex');
+            calcMeter(); renderMeterHistory(); renderExpenses(); renderYouTube(); loadStudyInputs(); calcStudy();
+        });
+        document.getElementById('btn-export-json').addEventListener('click', () => {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `smart-finance-backup-${new Date().toISOString().slice(0,10)}.json`;
+            a.click();
+            toast('ดาวน์โหลดไฟล์ Backup เรียบร้อย');
+        });
+        document.getElementById('input-import-json').addEventListener('change', e => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    state = JSON.parse(reader.result);
+                    saveState('กู้คืนข้อมูลสำเร็จ');
+                    calcMeter(); renderMeterHistory(); renderExpenses(); renderYouTube(); loadStudyInputs(); calcStudy();
+                } catch { toast('ไฟล์ JSON ไม่ถูกต้อง'); }
+            };
+            reader.readAsText(file);
+        });
+
+        // Init
+        calcMeter();
+        renderMeterHistory();
+        loadStudyInputs();
+        renderYouTube();
+    </script>
+</body>
+</html>
